@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EPP Console</title>
+<style>
+:root{--bg:#f3f6f8;--panel:#fff;--ink:#12202a;--mute:#5c6c78;--line:#dde4ea;--acc:#0a6b73;--ok:#1d8a4b;--warn:#a8650a;--bad:#c23b2e;--okbg:#e3f3ea;--badbg:#fbe8e5;--off:#9aa8b2}
+@media(prefers-color-scheme:dark){:root{--bg:#0d151b;--panel:#15202a;--ink:#e5edf2;--mute:#8d9fac;--line:#243440;--acc:#4fc4cc;--ok:#4cc47f;--warn:#e2a24a;--bad:#f08073;--okbg:#4cc47f22;--badbg:#f0807322;--off:#5d6e7a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}header span{color:var(--mute);margin-left:auto;font-size:13px}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:var(--panel);font-weight:700;font-size:13px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:6px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}.btn:disabled{opacity:.55;cursor:default}
+#login{max-width:340px;margin:14vh auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#login h2{margin:0 0 4px;font-size:20px}#login p{margin:0 0 18px;color:var(--mute)}
+#login input{width:100%;padding:9px 11px;margin-bottom:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+#err{color:var(--bad);margin:10px 0 0;min-height:1.2em}
+main{max-width:1200px;margin:0 auto;padding:24px}
+.fleet{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:20px}
+.fleet h2{margin:0 0 12px;font-size:15px;font-weight:600}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);gap:2px}
+.bar i{display:block;min-width:4px}.legend{display:flex;gap:22px;margin-top:12px;color:var(--mute);flex-wrap:wrap}
+.legend b{color:var(--ink);font-size:18px;margin-right:6px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:start}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dev{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink)}
+.dev:last-child{border-bottom:0}.dev.sel{background:var(--okbg);box-shadow:inset 3px 0 var(--acc)}.dev small{display:block;color:var(--mute)}
+.dev .n{margin-left:auto;font-weight:600;color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:20px}
+.card h3{margin:0 0 4px;font-size:16px}.card .sub{color:var(--mute);margin:0 0 14px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:500;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}td.r{text-align:right}
+.tag{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}.t-ok{background:var(--okbg);color:var(--ok)}.t-bad{background:var(--badbg);color:var(--bad)}
+.t-warn{background:var(--badbg);color:var(--warn)}.empty{color:var(--mute);padding:8px 0}
+.wrap{overflow-x:auto}
+.prog{min-width:190px}
+.bar2{height:12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);position:relative;overflow:hidden}
+.bar2::after{content:"";position:absolute;top:1px;bottom:1px;left:0;width:35%;border-radius:5px;background:linear-gradient(90deg,transparent,var(--acc) 35%,var(--acc) 65%,transparent);
+ animation:slide 1.4s linear infinite;animation-delay:var(--d,0s)}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+.prog small{display:block;margin-top:4px;color:var(--mute)}
+.search{width:100%;padding:8px 10px;margin-bottom:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.scroll{max-height:420px;overflow:auto}pre{white-space:pre-wrap;background:var(--bg);padding:8px;border-radius:6px;max-height:160px;overflow:auto;font-size:12px}
+.sched{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sched select,.sched input[type=time]{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+a{color:var(--acc)}
+header nav{display:flex;gap:4px;margin-left:12px}.tab{border:0;background:none;color:var(--mute);padding:6px 14px;border-radius:6px;font-weight:600}.tab.on{background:var(--okbg);color:var(--acc)}
+details{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}summary{cursor:pointer}code{background:var(--bg);padding:1px 5px;border-radius:4px}
+.tagline{color:var(--mute);font-size:13px;padding-left:4px}@media(max-width:900px){.tagline{display:none}}
+</style></head><body>
+<header><div class="logo">E</div><h1>EPP Console</h1><small class="tagline">Protección de endpoints y gestión de parches</small>
+<nav id="tabs" hidden><button class="tab on" data-tab="sw">Software</button><button class="tab" data-tab="prot">Protección</button><button class="tab" data-tab="lib">Dependencias Python</button></nav><span id="sync"></span><button class="btn" id="out" hidden>Cerrar sesión</button></header>
+
+<form id="login"><h2>Iniciar sesión</h2><p>Introduce la clave de API de administrador.</p>
+<input id="k" type="password" placeholder="Clave de administrador" autocomplete="current-password" required>
+<button class="btn pri" style="width:100%">Entrar</button><div id="err" role="alert"></div></form>
+
+<main id="app" hidden>
+<section class="fleet"><h2>Postura de los endpoints</h2><div class="bar" id="bar"></div><div class="legend" id="legend"></div></section>
+<div class="layout"><nav class="list" id="list" aria-label="Endpoints"></nav><div id="detail"></div></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={pending:'En cola',sent:'Enviada',ok:'Completada',error:'Fallida'};
+const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],FIELDS=['q','se','sf','sd','st'];
+const ACT=['pending','sent','running'];let tab='sw',vul={},filter='',key=sessionStorage.getItem('epp')||'',data={},sel=null,timer;
+const pend=d=>(d.upgrades||[]).length+(d.software||[]).filter(s=>s.outdated).length;
+const age=d=>Date.now()/1000-d.seen;
+const state=d=>age(d)>300?'off':pend(d)?'bad':'ok';
+const COL={ok:'var(--ok)',bad:'var(--bad)',off:'var(--off)'};
+
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{'X-API-Key':key,'Content-Type':'application/json'}});
+ if(r.status==401)throw new Error('auth');if(!r.ok)throw new Error(r.status);return r.status==204?null:r.json()}
+
+async function refresh(){
+ try{data=await api('/api/devices')}catch(e){if(e.message=='auth'){logout('Clave incorrecta. Revisa EPP_ADMIN_KEY.');}return}
+ try{vul=await api('/api/vulns')}catch(_){}
+ $('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('tabs').hidden=false;
+ $('sync').textContent='Actualizado '+new Date().toLocaleTimeString();
+ const ids=Object.keys(data);if(!sel||!data[sel])sel=ids[0]||null;if(!FIELDS.includes(document.activeElement.id))render()}
+
+function render(){
+ document.querySelector('.fleet').hidden=tab!='sw';
+ const ids=Object.keys(data),c={ok:0,bad:0,off:0};ids.forEach(i=>c[state(data[i])]++);
+ $('bar').innerHTML=['ok','bad','off'].map(s=>c[s]?`<i style="flex:${c[s]};background:${COL[s]}"></i>`:'').join('');
+ $('legend').innerHTML=[['ok','Parcheados'],['bad','Con parches pendientes'],['off','Sin conexión']]
+  .map(([s,t])=>`<span><b>${c[s]}</b><span class="dot" style="background:${COL[s]}"></span>${t}</span>`).join('');
+ $('list').innerHTML=ids.map(i=>{const d=data[i],s=state(d),n=tab=='lib'?libN(i):tab=='prot'?protN(d):pend(d);
+  return `<button class="dev ${i==sel?'sel':''}" data-sel="${esc(i)}"><span class="dot" style="background:${COL[s]};margin:0"></span>
+  <span>${esc(d.hostname)}<small>${esc(d.os)}</small></span>${n&&s!='off'?`<span class="n">${n}</span>`:''}</button>`}).join('')||'<div class="empty" style="padding:16px">Aún no hay endpoints registrados. Instala el agente en un equipo para verlo aquí.</div>';
+ const d=data[sel];if(!d){$('detail').innerHTML='';return}
+ const up=d.upgrades||[],sw=d.software||[],all=d.commands||[];
+const act=p=>all.find(x=>x.catalog==p&&ACT.includes(x.status));
+const fl=sw.filter(s=>(s.name+' '+s.id).toLowerCase().includes(filter));
+const cm=all.slice(-5).reverse();
+const V=(vul.devices||{})[sel]||{rows:[],checked:0,total:sw.length};
+const sc=d.schedule||{enabled:false,freq:'daily',day:0,time:'03:00'};
+if(tab=='lib'){$('detail').innerHTML=libView(d);return}
+if(tab=='prot'){$('detail').innerHTML=protView(d);return}
+$('detail').innerHTML=`
+ <div class="card"><h3>${esc(d.hostname)}</h3><p class="sub">${esc(d.os)} · último check-in hace ${Math.round(age(d))} s</p></div>
+ <div class="card"><h3>Parches disponibles</h3><p class="sub">Detectados por winget en este endpoint.</p>
+ ${up.length?`<div class="wrap"><table><tr><th>Aplicación<th>Versión instalada<th>Versión disponible<th></tr>${up.map(u=>{const c=act(u.id);return `<tr><td>${esc(u.name)}<td>${esc(u.version)}<td><span class="tag t-bad">${esc(u.available)}</span><td class="r">${c?prog(c):`<button class="btn pri" data-upg="${esc(u.id)}">Aplicar parche</button>`}`}).join('')}</table></div>`:'<div class="empty">Sin parches pendientes.</div>'}</div>
+ <div class="card"><h3>Ventana de mantenimiento</h3><p class="sub">${sc.enabled?esc(nextRun(sc)):'Aplica automáticamente los parches pendientes en el horario definido.'}</p>
+ <div class="sched"><label><input type="checkbox" id="se" ${sc.enabled?'checked':''}> Habilitar</label>
+ <select id="sf" aria-label="Frecuencia"><option value="daily" ${sc.freq=='daily'?'selected':''}>Cada día</option><option value="weekly" ${sc.freq=='weekly'?'selected':''}>Cada semana</option></select>
+ <select id="sd" aria-label="Día" ${sc.freq=='weekly'?'':'hidden'}>${DAYS.map((n,i)=>`<option value="${i}" ${sc.day==i?'selected':''}>${n}</option>`).join('')}</select>
+ <input type="time" id="st" value="${esc(sc.time)}" aria-label="Hora"><button class="btn pri" data-sched="1">Guardar</button></div>
+ ${sc.last_count!=null&&sc.last_run?`<p class="sub" style="margin:10px 0 0">Última ejecución: ${new Date(sc.last_run*1000).toLocaleString()} · ${sc.last_count} tareas enviadas</p>`:''}</div>
+ <div class="card"><h3>Vulnerabilidades (CVE)</h3>
+ <p class="sub">${V.scanned?`Último escaneo: ${new Date(V.scanned*1000).toLocaleString()} · ${V.checked} de ${V.total} aplicaciones evaluadas`:'Todavía no se ha escaneado.'}</p>
+ <button class="btn" data-scan="1" ${vul.scanning?'disabled':''}>${vul.scanning?'Escaneando…':'Escanear ahora'}</button>
+ ${V.rows.length?`<div class="scroll" style="margin-top:12px"><table><tr><th>Aplicación<th>CVE<th>Severidad (CVSS)<th>Prioridad de remediación</tr>${V.rows.slice(0,150).map(r=>`<tr><td>${esc(r.name)}<td>${/^CVE-\d{4}-\d+$/.test(r.cve)?`<a href="https://nvd.nist.gov/vuln/detail/${r.cve}" target="_blank" rel="noopener">${r.cve}</a>`:esc(r.cve)}
+  <td><span class="tag ${SEVC[r.severity]||''}">${r.score!=null?r.score+' · ':''}${esc(r.severity)}</span>
+  <td><span class="tag ${CRITC[r.criticidad]||''}" ${r.epss!=null?`title="Probabilidad de explotación (EPSS): ${(r.epss*100).toFixed(1)} %"`:''}>${esc(r.criticidad)}</span>`).join('')}</table></div>`
+  :`<div class="empty" style="margin-top:10px">${V.scanned?'No se encontraron CVE en las aplicaciones evaluadas.':''}</div>`}
+ <p class="sub" style="margin:12px 0 0">Severidad: puntuación CVSS de NVD. Prioridad de remediación: Urgente si la CVE se explota activamente (CISA KEV); en otro caso Alta, Media o Baja según la probabilidad de explotación (EPSS). Solo se evalúan las aplicaciones que se pueden identificar (CPE).</p></div>
+ <div class="card"><h3>Inventario de software (${sw.length})</h3><p class="sub">Aplicaciones detectadas por winget.</p>
+ <input class="search" id="q" placeholder="Buscar aplicación" value="${esc(filter)}" aria-label="Buscar aplicación">
+ ${fl.length?`<div class="scroll"><table><tr><th>Aplicación<th>Versión<th>Estado</tr>${fl.map(s=>`<tr><td>${esc(s.name)}<td>${esc(s.version)}<td>${s.available?`<span class="tag t-bad">Disponible ${esc(s.available)}</span>`:(s.source=='winget'||s.source=='apt')?'<span class="tag t-ok">Al día</span>':'—'}`).join('')}</table></div>`:'<div class="empty">Sin resultados.</div>'}</div>
+ <div class="card"><h3>Historial de tareas</h3><p class="sub">Las últimas cinco tareas de remediación enviadas a este endpoint.</p>
+ ${cm.length?`<table>${cm.map(x=>`<tr><td>${esc(x.name||x.catalog)}${x.origin=='schedule'?' <small class="sub">(programada)</small>':''}<td class="r">${ACT.includes(x.status)?prog(x):`<span class="tag ${x.status=='ok'?'t-ok':'t-bad'}">${ST[x.status]||x.status}</span>`}${x.status=='error'&&x.output?`<tr><td colspan=2><details><summary>Ver salida del error</summary><pre>${esc(x.output)}</pre></details>`:''}`).join('')}</table>`:'<div class="empty">Todavía no hay tareas.</div>'}</div>`}
+
+document.addEventListener('input',e=>{if(e.target.id=='q'){filter=e.target.value.toLowerCase();render();const q=$('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sel){sel=b.dataset.sel;render()}
+ else if(b.dataset.prot){b.disabled=true;try{await api(`/api/devices/${sel}/protection/${b.dataset.prot}`,{method:'POST'});await refresh()}catch(_){b.disabled=false}}
+ else if(b.dataset.tab){tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab==tab));render()}
+ else if(b.dataset.scan){b.disabled=true;try{await api('/api/vulns/scan',{method:'POST'});await refresh()}catch(_){b.disabled=false}}
+ else if(b.dataset.sched){b.disabled=true;
+  try{await api(`/api/devices/${sel}/schedule`,{method:'POST',body:JSON.stringify({enabled:$('se').checked,freq:$('sf').value,day:+$('sd').value,time:$('st').value})});await refresh()}
+  catch(_){b.textContent='Revisa los datos';b.disabled=false}}
+ else if(b.dataset.upg){b.disabled=true;b.textContent='En cola';
+  try{await api(`/api/devices/${sel}/upgrade`,{method:'POST',body:JSON.stringify({id:b.dataset.upg})});refresh()}
+  catch(_){b.disabled=false;b.textContent='Reintentar'}}});
+setInterval(()=>document.querySelectorAll('[data-t]').forEach(e=>e.textContent=Math.max(0,Math.round(Date.now()/1000-e.dataset.t))+' s'),1000);
+document.addEventListener('change',e=>{if(e.target.id=='sf')$('sd').hidden=e.target.value!='weekly'});
+function nextRun(sc){const base=Math.max(sc.last_run||0,sc.anchor||0),[h,m]=sc.time.split(':').map(Number),now=new Date();
+ for(let i=0;i<8;i++){const c=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);
+  if(sc.freq=='weekly'&&(c.getDay()+6)%7!=sc.day)continue;
+  if(c.getTime()/1000>base)return c<now?'Se ejecutará en unos segundos.':'Próxima ventana: '+c.toLocaleString([],{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.'}
+ return ''}
+const SEVC={'Crítica':'t-bad','Alta':'t-bad','Media':'t-warn','Baja':'t-ok'},CRITC={Urgente:'t-bad',Alta:'t-bad',Media:'t-warn',Baja:'t-ok'};
+function libView(d){
+ const L=(((vul.devices||{})[sel]||{}).libs)||{rows:[],envs:[]},R=L.rows||[],E=L.envs||[];
+ const link=r=>r.cve&&/^CVE-\d{4}-\d+$/.test(r.cve)?`<a href="https://nvd.nist.gov/vuln/detail/${r.cve}" target="_blank" rel="noopener">${r.cve}</a>`:esc(r.id);
+ let h=`<div class="card"><h3>${esc(d.hostname)}</h3><p class="sub" style="margin:0">${esc(d.os)} · ${E.length} entornos de Python${L.at?' · revisado '+new Date(L.at*1000).toLocaleString():''}</p></div>`;
+ if(L.status=='no_pip_audit')return h+`<div class="card"><h3>pip-audit no está instalado</h3><p class="sub" style="margin:0">En ese endpoint ejecuta <code>pip install pip-audit</code> o inicia el agente con <code>EPP_AUTO_INSTALL=1</code>.</p></div>`;
+ if(!L.at)return h+'<div class="card"><div class="empty">Este equipo aún no envió el análisis de dependencias. La primera revisión puede tardar varios minutos.</div></div>';
+ h+=`<div class="card"><h3>Vulnerabilidades en dependencias</h3><p class="sub">Detectadas con pip-audit (análisis de composición de software) en todos los entornos de Python del endpoint.</p>
+ ${R.length?`<div class="scroll"><table><tr><th>Entorno<th>Dependencia<th>CVE<th>Severidad (CVSS)<th>Prioridad de remediación<th>Remediación</tr>${R.slice(0,200).map(r=>`<tr><td style="word-break:break-all">${esc(r.env)}<td>${esc(r.name)} ${esc(r.version)}<td>${link(r)}<td><span class="tag ${SEVC[r.severity]||''}">${r.score!=null?r.score+' · ':''}${esc(r.severity)}</span><td><span class="tag ${CRITC[r.criticidad]||''}" ${r.epss!=null?`title="Probabilidad de explotación (EPSS): ${(r.epss*100).toFixed(1)} %"`:''}>${esc(r.criticidad)}</span><td>${r.fix&&r.fix.length?'Actualizar a '+esc(r.fix.join(', ')):'—'}`).join('')}</table></div>`:'<div class="empty">No se encontraron vulnerabilidades.</div>'}
+ <p class="sub" style="margin:12px 0 0">La severidad y la prioridad de remediación solo se calculan para las que tienen identificador CVE; el resto aparece como "Sin dato".</p></div>
+ <div class="card"><h3>Entornos de Python</h3><p class="sub">Intérpretes del sistema, entornos virtuales y entornos conda.</p>
+ ${E.map(e=>{const nv=R.filter(r=>r.env==e.path).length;return `<details><summary>${esc(e.path)} · ${esc(e.kind)} · Python ${esc(e.python||'?')} · ${e.packages.length} dependencias${nv?` <span class="tag t-bad">${nv} vulnerables</span>`:''}${e.error?` <span class="tag t-warn">${esc(e.error)}</span>`:''}</summary><div class="scroll"><table><tr><th>Dependencia<th>Versión</tr>${e.packages.map(p=>`<tr><td>${esc(p[0])}<td>${esc(p[1])}`).join('')}</table></div></details>`}).join('')||'<div class="empty">No se encontraron entornos.</div>'}</div>`;
+ return h}
+const libN=i=>((((vul.devices||{})[i]||{}).libs)||{rows:[]}).rows.length;
+const prog=c=>`<div class="prog"><div class="bar2" style="--d:-${((Date.now()%1400)/1000).toFixed(2)}s"></div><small>${c.status=='running'?'Aplicando parche':c.status=='sent'?'Enviada al endpoint':'En cola'} · <span data-t="${c.started||c.ts}">${Math.max(0,Math.round(Date.now()/1000-(c.started||c.ts)))} s</span></small></div>`;
+const when=s=>{if(!s)return 'Nunca';const t=new Date(s);return t.getFullYear()<2000?'Nunca':t.toLocaleString()};
+const ageDays=s=>{if(!s)return 1e9;const t=new Date(s);return t.getFullYear()<2000?1e9:(Date.now()-t)/864e5};
+const protN=d=>((d.protection||{}).threats||[]).filter(t=>t.active).length;
+const PACT={scan_quick:'Escaneo rápido',scan_full:'Escaneo completo',update_signatures:'Actualizar firmas'},THSEV={1:'Baja',2:'Moderada',4:'Alta',5:'Grave'};
+function protView(d){
+ const P=d.protection,all=d.commands||[],T=all.filter(x=>x.action).slice(-5).reverse();
+ const head=`<div class="card"><h3>${esc(d.hostname)}</h3><p class="sub" style="margin:0">${esc(d.os)}${P&&P.at?' · estado reportado '+new Date(P.at*1000).toLocaleString():''}</p></div>`;
+ if(!P)return head+'<div class="card"><div class="empty">Este endpoint aún no envió su estado de protección.</div></div>';
+ if(P.supported===false)return head+`<div class="card"><h3>Protección no disponible</h3><p class="sub" style="margin:0">${esc(P.reason||'')}</p></div>`;
+ if(P.error||!P.status)return head+`<div class="card"><h3>No se pudo leer Microsoft Defender</h3><p class="sub" style="margin:0">${esc(P.error||'Sin datos')}. Puede haber otro antivirus activo o Defender estar deshabilitado.</p></div>`;
+ const S=P.status,TH=P.threats||[],act=TH.filter(t=>t.active),sigAge=S.sig_age!=null?S.sig_age:ageDays(S.sig_updated);
+ const F=[];
+ if(!S.antivirus)F.push(['t-bad','El antivirus está desactivado.']);
+ if(!S.realtime)F.push(['t-bad','La protección en tiempo real está desactivada.']);
+ if(act.length)F.push(['t-bad',`Hay ${act.length} amenaza(s) activa(s).`]);
+ if(!S.behavior)F.push(['t-warn','El monitoreo de comportamiento está desactivado.']);
+ if(S.tamper===false)F.push(['t-warn','La protección contra manipulación está desactivada.']);
+ if(sigAge>3)F.push(['t-warn',`Las firmas tienen ${Math.round(sigAge)} días de antigüedad.`]);
+ if(Math.min(ageDays(S.quick_scan),ageDays(S.full_scan))>7)F.push(['t-warn','No se ha realizado ningún escaneo en los últimos 7 días.']);
+ if(S.mode&&S.mode!='Normal')F.push(['t-warn',`Defender se ejecuta en modo "${S.mode}" (puede haber otro antivirus activo).`]);
+ const yn=(v,a,b)=>`<span class="tag ${v?'t-ok':'t-bad'}">${v?a:b}</span>`;
+ const busy=a=>all.find(x=>x.action==a&&ACT.includes(x.status));
+ const btn=a=>busy(a)?`<div style="min-width:190px"><b>${PACT[a]}</b>${prog(busy(a))}</div>`:`<button class="btn pri" data-prot="${a}">${PACT[a]}</button>`;
+ return head+`<div class="card"><h3>Hallazgos</h3><p class="sub">Evaluación de la postura de protección del endpoint.</p>
+ ${F.length?F.map(f=>`<p style="margin:6px 0"><span class="tag ${f[0]}">${f[0]=='t-bad'?'Crítico':'Atención'}</span> ${esc(f[1])}</p>`).join(''):'<span class="tag t-ok">Sin hallazgos</span>'}</div>
+ <div class="card"><h3>Estado de Microsoft Defender</h3><p class="sub">Motor ${esc(S.engine||'?')} · modo ${esc(S.mode||'?')}</p>
+ <table><tr><td>Antivirus<td>${yn(S.antivirus,'Activo','Inactivo')}<tr><td>Protección en tiempo real<td>${yn(S.realtime,'Activa','Inactiva')}
+ <tr><td>Monitoreo de comportamiento<td>${yn(S.behavior,'Activo','Inactivo')}<tr><td>Análisis de archivos descargados (IOAV)<td>${yn(S.ioav,'Activo','Inactivo')}
+ <tr><td>Protección contra manipulación<td>${yn(S.tamper,'Activa','Inactiva')}
+ <tr><td>Firmas<td>${esc(S.sig_version||'?')} · actualizadas: ${when(S.sig_updated)}<tr><td>Último escaneo rápido<td>${when(S.quick_scan)}<tr><td>Último escaneo completo<td>${when(S.full_scan)}</table>
+ <div class="sched" style="margin-top:14px">${btn('scan_quick')}${btn('scan_full')}${btn('update_signatures')}</div></div>
+ <div class="card"><h3>Amenazas detectadas</h3><p class="sub">Historial reciente de detecciones de Defender.</p>
+ ${TH.length?`<div class="scroll"><table><tr><th>Amenaza<th>Severidad<th>Detectada<th>Recurso<th>Estado</tr>${TH.map(t=>{const sv=THSEV[t.severity]||'Sin dato';return `<tr><td>${esc(t.name||t.id)}<td><span class="tag ${sv=='Grave'||sv=='Alta'?'t-bad':sv=='Moderada'?'t-warn':sv=='Baja'?'t-ok':''}">${sv}</span><td>${when(t.time)}<td style="word-break:break-all">${esc(t.resource||'—')}<td><span class="tag ${t.active?'t-bad':'t-ok'}">${t.active?'Activa':'Resuelta'}</span>`}).join('')}</table></div>`:'<div class="empty">No hay amenazas registradas.</div>'}</div>
+ <div class="card"><h3>Tareas de protección</h3><p class="sub">Las últimas cinco enviadas a este endpoint.</p>
+ ${T.length?`<table>${T.map(x=>`<tr><td>${esc(x.name)}<td class="r">${ACT.includes(x.status)?prog(x):`<span class="tag ${x.status=='ok'?'t-ok':'t-bad'}">${ST[x.status]||x.status}</span>`}${x.status=='error'&&x.output?`<tr><td colspan=2><details><summary>Ver salida del error</summary><pre>${esc(x.output)}</pre></details>`:''}`).join('')}</table>`:'<div class="empty">Todavía no hay tareas.</div>'}</div>`}
+function loop(){clearTimeout(timer);refresh().finally(()=>{if(key)timer=setTimeout(loop,vul.scanning||Object.values(data).some(d=>(d.commands||[]).some(c=>ACT.includes(c.status)))?3000:15000)})}
+function logout(msg){key='';sessionStorage.removeItem('epp');clearTimeout(timer);$('app').hidden=true;$('out').hidden=true;$('tabs').hidden=true;$('login').hidden=false;$('err').textContent=msg||''}
+$('out').onclick=()=>logout();
+$('login').onsubmit=e=>{e.preventDefault();key=$('k').value;sessionStorage.setItem('epp',key);loop()};
+if(key)loop()
+</script></body></html>

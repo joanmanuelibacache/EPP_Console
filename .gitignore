@@ -1,0 +1,11 @@
+devices.json
+catalog.json
+__pycache__/
+*.pyc
+vulns.json
+agent.json
+build/
+dist/
+release/
+*.spec
+epp-agent.log*

@@ -1,0 +1,5 @@
+{
+  "server": "http://IP-DEL-SERVIDOR:9000",
+  "key": "CLAVE-DE-AGENTES",
+  "interval": 60
+}
